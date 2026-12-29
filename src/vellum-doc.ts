@@ -45,32 +45,31 @@ export class VellumDocument extends LitElement {
 
   override updated() {
     if (this.anchors) this.anchorHeadings()
+    this.updateIndexTabOrder()
   }
 
   override render() {
     return html`
       <lion-drawer
         id="drawer"
-        @click="${() => this.checkIndexVisibility()}"
+        @opened-changed="${() => this.updateIndexTabOrder()}"
         opened
         hide>
-        <div slot="content">
-          <nav id="index" class="scrollable" part="index">
+        <button
+          id="toggle"
+          slot="invoker"
+          type="button"
+          aria-label="Toggle sidebar">
+          ${unsafeSVG(toggleIcon)}
+        </button>
+        <div slot="content" @click="${() => this.checkIndexVisibility()}">
+          <nav id="index" class="scrollable" part="index" tabindex="-1">
             ${this.renderIndex()}
           </nav>
         </div>
       </lion-drawer>
 
       <article id="document">
-        <div
-          id="toggle"
-          class="hidden"
-          @click="${() => this.toggleIndex()}"
-          role="button"
-          aria-pressed="${this.drawer ? !this.drawer.opened : false}"
-          aria-label="Toggle sidebar">
-          ${unsafeSVG(toggleIcon)}
-        </div>
         <div id="content" @click="${() => this.checkIndexVisibility()}">
           <slot></slot>
         </div>
@@ -92,6 +91,16 @@ export class VellumDocument extends LitElement {
       ([heading, id]: [HTMLElement, string]) =>
         html`<a href="#${id}">${heading}</a>`
     )
+  }
+
+  private updateIndexTabOrder() {
+    const drawer = this.drawer
+    if (!drawer) return
+
+    const tabIndex = drawer.opened ? 0 : -1
+    drawer.querySelectorAll<HTMLAnchorElement>('#index a').forEach(link => {
+      if (link.tabIndex !== tabIndex) link.tabIndex = tabIndex
+    })
   }
 
   labelHeaders() {
@@ -138,6 +147,7 @@ export class VellumDocument extends LitElement {
 
   hideToggle() {
     if (this.toggle) {
+      this.toggle.inert = true
       this.toggle.classList.remove('show')
       this.toggle.classList.add('hide')
     }
@@ -145,6 +155,7 @@ export class VellumDocument extends LitElement {
 
   showToggle() {
     if (this.toggle) {
+      this.toggle.inert = false
       this.toggle.classList.remove('hide')
       this.toggle.classList.add('show')
       this.toggle.style.visibility = 'visible'

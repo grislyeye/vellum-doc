@@ -33,6 +33,13 @@
   left: 1.5em;
   height: 50px;
   width: 50px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font: inherit;
+  outline-offset: 3px;
+  cursor: pointer;
   z-index: var(--toggle-layer);
 }
 
@@ -61,6 +68,7 @@
 
   100% {
     opacity: 0;
+    visibility: hidden;
   }
 }
 
